@@ -13,7 +13,10 @@ import {
   googleLogin,
   forgotPassword,
   resetPassword,
+  getSessions,
+  revokeSession,
 } from "../controllers/authController.js";
+import { protect } from "../middleware/authMiddleware.js";
 import {
   loginLimiter,
   registerLimiter,
@@ -21,19 +24,19 @@ import {
   forgotLimiter,
   resetPasswordLimiter,
 } from "../middleware/rateLimiter.js";
+
 const router = express.Router();
 router.post("/register", registerLimiter, validate(registerSchema), register);
-
 router.post("/login", loginLimiter, validate(loginSchema), login);
-
 router.post("/google-login", googleLoginLimiter, validate(googleLoginSchema), googleLogin);
-
 router.post("/forgot-password", forgotLimiter, validate(forgotPasswordSchema), forgotPassword);
-
 router.post(
   "/reset-password/:token",
   resetPasswordLimiter,
   validate(resetPasswordSchema),
   resetPassword,
 );
+router.get("/sessions", protect, getSessions);
+router.delete("/sessions/:sessionId", protect, revokeSession);
+
 export default router;

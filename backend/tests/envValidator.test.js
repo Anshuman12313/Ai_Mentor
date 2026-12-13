@@ -147,3 +147,12 @@ test("secret values are never printed in output", async () => {
   const { output } = await run({ NEON_DATABASE_URL: customValue }, "development");
   assert.doesNotMatch(output, new RegExp(customValue));
 });
+
+test("production: rejects timer windows past the Node timer limit", async () => {
+  const { exitCode, output } = await run(
+    { AUTH_RESET_PASSWORD_RATE_LIMIT_WINDOW_MS: "2147483648" },
+    "production",
+  );
+  assert.strictEqual(exitCode, 1);
+  assert.match(output, /AUTH_RESET_PASSWORD_RATE_LIMIT_WINDOW_MS/);
+});

@@ -8,7 +8,12 @@ const getPositiveInteger = (key, fallback) => {
 
   const parsed = Number(value);
 
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+  if (
+    !/^\d+$/.test(value.trim()) ||
+    !Number.isSafeInteger(parsed) ||
+    parsed <= 0 ||
+    (key.endsWith("_WINDOW_MS") && parsed > 2147483647)
+  ) {
     throw new Error(`${key} must be a positive integer.`);
   }
 
@@ -21,8 +26,7 @@ const createAuthLimiter = ({ maxKey, windowKey, defaultMax, defaultWindowMs, mes
     limit: getPositiveInteger(maxKey, defaultMax),
     standardHeaders: true,
     legacyHeaders: false,
-    handler: (req, res, _next, options) => {
-      res.setHeader("Retry-After", String(Math.ceil(options.windowMs / 1000)));
+    handler: (_req, res) => {
       res.status(429).json({
         success: false,
         message,

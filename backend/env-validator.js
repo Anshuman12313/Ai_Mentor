@@ -149,9 +149,17 @@ export function validateEnv() {
 
     if (
       value !== undefined &&
-      (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(Number(value)) || Number(value) <= 0)
+      (!/^\d+$/.test(value.trim()) ||
+        !Number.isSafeInteger(Number(value)) ||
+        Number(value) <= 0 ||
+        (key.endsWith("_WINDOW_MS") && Number(value) > 2147483647))
     ) {
-      invalid.push({ key, expected: "a positive integer" });
+      invalid.push({
+        key,
+        expected: key.endsWith("_WINDOW_MS")
+          ? "a positive integer up to 2147483647"
+          : "a positive integer",
+      });
     }
   }
 
