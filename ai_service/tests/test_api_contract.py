@@ -242,11 +242,6 @@ def test_generate_flashcards_calls_provider_and_returns_cards(client, monkeypatc
 def test_syllabus_and_quiz_reject_empty_or_oversized_inputs(
     client, monkeypatch, path, payload, limit
 ):
-    provider = (
-        provider_manager.generate_syllabus
-        if path == "/generate-syllabus"
-        else provider_manager.generate_quiz
-    )
     provider_mock = Mock(side_effect=AssertionError("provider must not be called"))
     if path == "/generate-syllabus":
         monkeypatch.setattr(provider_manager, "generate_syllabus", provider_mock)
