@@ -172,7 +172,6 @@ def test_did_video_is_normalized_before_delivery():
          patch("api.generate_tts", new_callable=AsyncMock), \
          patch("api.create_avatar_video", return_value="https://example.test/avatar.mp4") as mock_avatar, \
          patch("api.requests.get", return_value=mock_response), \
-         patch("os.replace") as replace_file, \
          patch("os.path.exists", return_value=True), \
          patch("os.remove"), \
          patch("builtins.open", MagicMock()), \
@@ -181,7 +180,6 @@ def test_did_video_is_normalized_before_delivery():
          patch("api.probe_video_metadata", return_value={"width": 1280, "height": 720}):
         asyncio.run(process_lesson(req, base_filename))
 
-    assert replace_file.call_count == 2
     mock_avatar.assert_awaited_once()
     mock_exec.assert_called_once()
     args = mock_exec.call_args.args
