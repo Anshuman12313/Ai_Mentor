@@ -176,23 +176,15 @@ const DiscussionsPage = () => {
 
   const [globalDraft] = useState(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem("ai-mentor:global-discussion-draft") || "{}"
-      );
+      return JSON.parse(localStorage.getItem("ai-mentor:global-discussion-draft") || "{}");
     } catch {
       return {};
     }
   });
 
-  const [globalContent, setGlobalContent] = useState(
-    () => globalDraft.content || ""
-  );
-  const [globalCategory, setGlobalCategory] = useState(
-    () => globalDraft.category || ""
-  );
-  const [globalTitle, setGlobalTitle] = useState(
-    () => globalDraft.title || ""
-  );
+  const [globalContent, setGlobalContent] = useState(() => globalDraft.content || "");
+  const [globalCategory, setGlobalCategory] = useState(() => globalDraft.category || "");
+  const [globalTitle, setGlobalTitle] = useState(() => globalDraft.title || "");
   const [composerMode, setComposerMode] = useState("compose");
   const [composerErrors, setComposerErrors] = useState({});
 
@@ -208,10 +200,7 @@ const DiscussionsPage = () => {
       return;
     }
 
-    localStorage.setItem(
-      "ai-mentor:global-discussion-draft",
-      JSON.stringify(draft)
-    );
+    localStorage.setItem("ai-mentor:global-discussion-draft", JSON.stringify(draft));
   }, [globalTitle, globalContent, globalCategory]);
 
   const [expandedGlobalPost, setExpandedGlobalPost] = useState(null);
@@ -954,7 +943,8 @@ const DiscussionsPage = () => {
     if (!globalContent.trim()) errors.content = "Please enter your discussion message.";
     if (!globalCategory) errors.category = "Please select a category.";
     if (globalTitle.trim().length > 120) errors.title = "Title must be 120 characters or fewer.";
-    if (globalContent.trim().length > 1000) errors.content = "Message must be 1000 characters or fewer.";
+    if (globalContent.trim().length > 1000)
+      errors.content = "Message must be 1000 characters or fewer.";
 
     setComposerErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -2011,91 +2001,91 @@ const DiscussionsPage = () => {
                   className="rounded-2xl border border-border bg-card p-4 shadow-sm"
                 >
                   <div className="flex items-start gap-3">
-  <Avatar
-    src={user?.avatar_url}
-    name={user?.name}
-    isGoogle={user?.isGoogleUser}
-    googleId={user?.googleId}
-  />
+                    <Avatar
+                      src={user?.avatar_url}
+                      name={user?.name}
+                      isGoogle={user?.isGoogleUser}
+                      googleId={user?.googleId}
+                    />
 
-  <div className="flex-1 space-y-3">
-    <div className="flex gap-2">
-      <button
-        type="button"
-        onClick={() => setComposerMode("compose")}
-        className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-          composerMode === "compose"
-            ? "bg-[#3867D6] text-white"
-            : "bg-canvas text-muted"
-        }`}
-      >
-        Compose
-      </button>
+                    <div className="flex-1 space-y-3">
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setComposerMode("compose")}
+                          className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                            composerMode === "compose"
+                              ? "bg-[#3867D6] text-white"
+                              : "bg-canvas text-muted"
+                          }`}
+                        >
+                          Compose
+                        </button>
 
-      <button
-        type="button"
-        onClick={() => setComposerMode("preview")}
-        className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-          composerMode === "preview"
-            ? "bg-[#3867D6] text-white"
-            : "bg-canvas text-muted"
-        }`}
-      >
-        Preview
-      </button>
-    </div>
+                        <button
+                          type="button"
+                          onClick={() => setComposerMode("preview")}
+                          className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                            composerMode === "preview"
+                              ? "bg-[#3867D6] text-white"
+                              : "bg-canvas text-muted"
+                          }`}
+                        >
+                          Preview
+                        </button>
+                      </div>
 
-    {composerMode === "compose" ? (
-      <>
-        <div>
-          <input
-            type="text"
-            value={globalTitle}
-            onChange={(e) => setGlobalTitle(e.target.value)}
-            maxLength={120}
-            placeholder="Discussion title (required)"
-            className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-main focus:outline-none focus:ring-2 focus:ring-[#3867D6]"
-            aria-invalid={!!composerErrors.title}
-          />
-          {composerErrors.title && (
-            <p className="mt-1 text-xs text-red-500">
-              {composerErrors.title}
-            </p>
-          )}
-          <p className="mt-1 text-right text-xs text-muted">
-            {globalTitle.length}/120
-          </p>
-        </div>
+                      <div className={composerMode === "compose" ? "space-y-3" : "hidden"}>
+                        <div>
+                          <input
+                            type="text"
+                            value={globalTitle}
+                            onChange={(e) => setGlobalTitle(e.target.value)}
+                            maxLength={120}
+                            placeholder="Discussion title (required)"
+                            className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-main focus:outline-none focus:ring-2 focus:ring-[#3867D6]"
+                            aria-invalid={!!composerErrors.title}
+                          />
+                          {composerErrors.title && (
+                            <p className="mt-1 text-xs text-red-500">{composerErrors.title}</p>
+                          )}
+                          <p className="mt-1 text-right text-xs text-muted">
+                            {globalTitle.length}/120
+                          </p>
+                        </div>
 
-        <div>
-          <textarea
-            value={globalContent}
-            onChange={(e) => setGlobalContent(e.target.value)}
-            maxLength={1000}
-            placeholder="Write your discussion message..."
-            rows={5}
-            className="min-h-[120px] w-full resize-y rounded-lg border border-border bg-input px-4 py-3 text-sm text-main focus:outline-none focus:ring-2 focus:ring-[#3867D6]"
-            aria-invalid={!!composerErrors.content}
-          />
-          {composerErrors.content && (
-            <p className="mt-1 text-xs text-red-500">
-              {composerErrors.content}
-            </p>
-          )}
-        </div>
-      </>
-    ) : (
-      <div className="min-h-[150px] rounded-lg border border-border bg-canvas p-4">
-        <h3 className="mb-3 text-lg font-bold text-main">
-          {globalTitle || "Your discussion title"}
-        </h3>
-        <p className="whitespace-pre-wrap text-sm text-muted">
-          {globalContent || "Your discussion message will appear here."}
-        </p>
-      </div>
-    )}
-  </div>
-</div>
+                        <div>
+                          <textarea
+                            value={globalContent}
+                            onChange={(e) => setGlobalContent(e.target.value)}
+                            maxLength={1000}
+                            placeholder="Write your discussion message..."
+                            rows={5}
+                            className="min-h-[120px] w-full resize-y rounded-lg border border-border bg-input px-4 py-3 text-sm text-main focus:outline-none focus:ring-2 focus:ring-[#3867D6]"
+                            aria-invalid={!!composerErrors.content}
+                          />
+                          {composerErrors.content && (
+                            <p className="mt-1 text-xs text-red-500">{composerErrors.content}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div
+                        className={
+                          composerMode === "preview"
+                            ? "min-h-[150px] rounded-lg border border-border bg-canvas p-4"
+                            : "hidden"
+                        }
+                      >
+                        <h3 className="mb-3 text-lg font-bold text-main">
+                          {globalTitle || "Your discussion title"}
+                        </h3>
+                        <p className="whitespace-pre-wrap text-sm text-muted">
+                          {globalContent || "Your discussion message will appear here."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between mt-3 flex-wrap gap-3">
                     <div className="flex items-center gap-3">
                       {/* ── Category picker (post composer) ── */}
@@ -2165,10 +2155,8 @@ const DiscussionsPage = () => {
                           </div>
                         )}
                       </div>
-                                            {composerErrors.category && (
-                        <p className="text-xs text-red-500">
-                          {composerErrors.category}
-                        </p>
+                      {composerErrors.category && (
+                        <p className="text-xs text-red-500">{composerErrors.category}</p>
                       )}
 
                       <span
@@ -2180,14 +2168,10 @@ const DiscussionsPage = () => {
                       </span>
                     </div>
 
-                                        <button
+                    <button
                       type="button"
                       onClick={() => {
-                        if (
-                          !globalTitle.trim() &&
-                          !globalContent.trim() &&
-                          !globalCategory
-                        ) {
+                        if (!globalTitle.trim() && !globalContent.trim() && !globalCategory) {
                           return;
                         }
 
@@ -2199,9 +2183,7 @@ const DiscussionsPage = () => {
                             setGlobalCategory("");
                             setComposerErrors({});
                             setComposerMode("compose");
-                            localStorage.removeItem(
-                              "ai-mentor:global-discussion-draft",
-                            );
+                            localStorage.removeItem("ai-mentor:global-discussion-draft");
                           },
                           "Discard Draft",
                           "Discard",
@@ -2572,9 +2554,9 @@ const DiscussionsPage = () => {
                             </div>
                           ) : (
                             <p
-                            className={`text-sm text-muted mb-4 whitespace-pre-wrap ${
-  expandedGlobalPost === post.id ? "" : "line-clamp-2"
-}`}
+                              className={`text-sm text-muted mb-4 whitespace-pre-wrap ${
+                                expandedGlobalPost === post.id ? "" : "line-clamp-2"
+                              }`}
                             >
                               {post.content}
                             </p>
