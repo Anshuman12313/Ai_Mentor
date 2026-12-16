@@ -49,7 +49,7 @@ sequenceDiagram
     UserAPI->>Chat: Validate request and process assistant request
     opt courseId supplied
         Chat->>Chat: Require existing, published course and authorize access
-        
+
             end
     Chat->>AI: message, history, context, verified courseId/userId<br/>OAuth Bearer + x-service-key
     AI->>AuthMW: Validate OAuth access token
