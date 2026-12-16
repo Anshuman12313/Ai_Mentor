@@ -1,4 +1,3 @@
-
 # Authentication and authorization: assistant and course materials
 
 ## Status and scope
