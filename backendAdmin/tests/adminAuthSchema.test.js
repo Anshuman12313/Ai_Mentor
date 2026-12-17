@@ -75,10 +75,7 @@ test("admin login and registration reject whitespace-only and internal-space ema
   const invalidEmails = ["   ", "edit or@example.org"];
 
   for (const email of invalidEmails) {
-    assert.equal(
-      adminLoginSchema.safeParse({ email, password: "password" }).success,
-      false,
-    );
+    assert.equal(adminLoginSchema.safeParse({ email, password: "password" }).success, false);
 
     assert.equal(
       adminRegisterSchema.safeParse({
