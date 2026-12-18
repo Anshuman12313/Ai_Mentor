@@ -315,7 +315,9 @@ test("learning data selects the learner's saved unfinished lesson or syllabus fa
     { name: "first visit and empty modules", progress: undefined, id: 20, module: "Current title" },
     {
       name: "saved unfinished lesson with renamed module",
-      progress: { currentLesson: { lessonId: "21", moduleTitle: "Old title", title: "Old lesson" } },
+      progress: {
+        currentLesson: { lessonId: "21", moduleTitle: "Old title", title: "Old lesson" },
+      },
       id: 21,
       module: "Current title",
     },
@@ -343,13 +345,21 @@ test("learning data selects the learner's saved unfinished lesson or syllabus fa
       id: 22,
       module: "Final module",
     },
-    { name: "missing current lesson", progress: { completedLessons: null }, id: 20, module: "Current title" },
+    {
+      name: "missing current lesson",
+      progress: { completedLessons: null },
+      id: 20,
+      module: "Current title",
+    },
   ];
   for (const { name, progress, id, module } of scenarios) {
     const body = await openLearningCourse([{ courseId: "1", progress }]);
     assert.equal(body.currentLesson.id, id, name);
     assert.equal(body.currentLesson.module, module, name);
-    assert.deepEqual(body.modules.map((item) => item.id), [10, 11, 12, 13]);
+    assert.deepEqual(
+      body.modules.map((item) => item.id),
+      [10, 11, 12, 13],
+    );
     if (id === 21) assert.equal(body.currentLesson.title, "Updated lesson");
   }
 });
@@ -357,7 +367,10 @@ test("learning data selects the learner's saved unfinished lesson or syllabus fa
 test("learning data ignores other courses' progress and foreign saved lessons", async () => {
   setupLearningSyllabus();
   const body = await openLearningCourse([
-    { courseId: 2, progress: { currentLesson: { lessonId: 22 }, completedLessons: [{ lessonId: 20 }] } },
+    {
+      courseId: 2,
+      progress: { currentLesson: { lessonId: 22 }, completedLessons: [{ lessonId: 20 }] },
+    },
     { courseId: 1, progress: { currentLesson: { lessonId: 99 } } },
   ]);
   assert.equal(body.currentLesson.id, 20);
@@ -367,7 +380,12 @@ test("learning data ignores other courses' progress and foreign saved lessons", 
 test("learning data keeps learners' saved positions separate without mutating progress", async () => {
   setupLearningSyllabus();
   const learners = [
-    [{ courseId: 1, progress: { currentLesson: { lessonId: 21 }, completedLessons: [{ lessonId: 20 }] } }],
+    [
+      {
+        courseId: 1,
+        progress: { currentLesson: { lessonId: 21 }, completedLessons: [{ lessonId: 20 }] },
+      },
+    ],
     [{ courseId: 1, progress: { currentLesson: { lessonId: 22 }, completedLessons: [] } }],
   ];
   const before = structuredClone(learners);
@@ -382,7 +400,9 @@ test("learning data keeps learners' saved positions separate without mutating pr
 test("learning data returns null for a syllabus with only empty modules", async () => {
   setupLearningSyllabus();
   Lesson.findAll = async () => [];
-  const body = await openLearningCourse([{ courseId: 1, progress: { currentLesson: { lessonId: 20 } } }]);
+  const body = await openLearningCourse([
+    { courseId: 1, progress: { currentLesson: { lessonId: 20 } } },
+  ]);
   assert.equal(body.currentLesson, null);
 });
 

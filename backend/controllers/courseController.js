@@ -532,9 +532,7 @@ const getCourseLearningData = async (req, res, next) => {
     );
     const savedId = progress?.currentLesson?.lessonId;
     const savedLesson =
-      savedId == null
-        ? null
-        : lessons.find((lesson) => String(lesson.id) === String(savedId));
+      savedId == null ? null : lessons.find((lesson) => String(lesson.id) === String(savedId));
     const currentLesson =
       (savedLesson && !completedIds.has(String(savedLesson.id)) ? savedLesson : null) ??
       lessons.find((lesson) => !completedIds.has(String(lesson.id))) ??
