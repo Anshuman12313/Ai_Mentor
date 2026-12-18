@@ -311,7 +311,10 @@ test("certificate list batches 20 courses and preserves enrollment order", async
 
   assert.equal(findByPkCalls, 0);
   assert.equal(findAllCalls, 1);
-  assert.deepEqual(capturedWhere.id[Op.in], courses.map((c) => c.id));
+  assert.deepEqual(
+    capturedWhere.id[Op.in],
+    courses.map((c) => c.id),
+  );
   assert.deepEqual(state.body.stats, {
     totalEnrolled: 20,
     completed: 10,
