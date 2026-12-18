@@ -24,12 +24,12 @@ The content ingestion pipeline turns course lessons and uploaded PDFs into clean
 
 ## 2. Supported vs. Unsupported Sources
 
-| Source Type                        | Status            | Details & Reason                                                                                                                                                                             |
-| :--------------------------------- | :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lesson Content (`LessonContent`)** | **Supported**     | Handled by `build_source_document()` in `lesson_source_reader.py`. Combines `introduction` and `keyConcepts` (`title` + `description`).                                                      |
-| **Uploaded PDFs**                  | **Supported**     | Handled by `extract_pdf_text()` in `pdf_extractor.py` using an isolated `pypdf` subprocess (`pdf_worker.py`).                                                                                |
-| **AI Video Transcripts (`AIVideo`)** | **Not Supported** | `AIVideo` stores generated media files (`.txt`, `.mp3`, `.mp4` from `lesson_pipeline.py`), and no transcript adapter is connected to RAG ingestion.                                           |
-| **YouTube Transcripts**            | **Not Supported** | `Lesson.youtubeUrl` is stored in the database, but no external YouTube caption fetcher is implemented in `ai_service` to avoid brittle scraping and network failures during ingestion. |
+| Source Type                          | Status            | Details & Reason                                                                                                                                                                       |
+| :----------------------------------- | :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lesson Content (`LessonContent`)** | **Supported**     | Handled by `build_source_document()` in `lesson_source_reader.py`. Combines `introduction` and `keyConcepts` (`title` + `description`).                                                |
+| **Uploaded PDFs**                    | **Supported**     | Handled by `extract_pdf_text()` in `pdf_extractor.py` using an isolated `pypdf` subprocess (`pdf_worker.py`).                                                                          |
+| **AI Video Transcripts (`AIVideo`)** | **Not Supported** | `AIVideo` stores generated media files (`.txt`, `.mp3`, `.mp4` from `lesson_pipeline.py`), and no transcript adapter is connected to RAG ingestion.                                    |
+| **YouTube Transcripts**              | **Not Supported** | `Lesson.youtubeUrl` is stored in the database, but no external YouTube caption fetcher is implemented in `ai_service` to avoid brittle scraping and network failures during ingestion. |
 
 ### Seed-Data Limitation (`LessonContent`)
 
@@ -110,13 +110,13 @@ Ingestion jobs follow the lifecycle `pending` -> `processing` -> `indexed` (or `
 
 Database cascade rules below are verified in `backend/models/modelAssociations.js`.
 
-| Event                 | Database Behavior (`modelAssociations.js`)                                                                                        | Vector Index / RAG Behavior                                                                                               |
-| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| **Material Replaced** | No dedicated `Material` model exists yet; updated text produces a new SHA-256 `content_hash`.                                     | Orchestrator (`#780`, pending merge) replaces old chunks for that `source_key` when the hash changes.                     |
-| **Material Deleted**  | No dedicated `Material` model exists yet.                                                                                         | Requires calling the index-removal endpoint (`#781`, pending merge) with the material's `source_key`.                     |
+| Event                 | Database Behavior (`modelAssociations.js`)                                                                                                  | Vector Index / RAG Behavior                                                                                                 |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------- |
+| **Material Replaced** | No dedicated `Material` model exists yet; updated text produces a new SHA-256 `content_hash`.                                               | Orchestrator (`#780`, pending merge) replaces old chunks for that `source_key` when the hash changes.                       |
+| **Material Deleted**  | No dedicated `Material` model exists yet.                                                                                                   | Requires calling the index-removal endpoint (`#781`, pending merge) with the material's `source_key`.                       |
 | **Lesson Deleted**    | `Module -> Lesson` and `Lesson -> LessonContent` both use `onDelete: "CASCADE"`, deleting `LessonContent` and `AIVideo` rows automatically. | Vector index entries for `lesson_id` (`source_key`) must be deleted via the index-removal endpoint (`#781`, pending merge). |
-| **Course Disabled**   | `Course` has no `isActive` or `disabled` column in the database schema today.                                                     | Not supported at the DB level yet; if added later, retrieval filtering or explicit index removal (`#781`) will be required. |
-| **Course Deleted**    | `Course -> Module -> Lesson -> LessonContent` cascades via `onDelete: "CASCADE"`, removing all child records.                     | All vector chunks matching `course_id` must be purged via the index-removal endpoint (`#781`, pending merge).             |
+| **Course Disabled**   | `Course` has no `isActive` or `disabled` column in the database schema today.                                                               | Not supported at the DB level yet; if added later, retrieval filtering or explicit index removal (`#781`) will be required. |
+| **Course Deleted**    | `Course -> Module -> Lesson -> LessonContent` cascades via `onDelete: "CASCADE"`, removing all child records.                               | All vector chunks matching `course_id` must be purged via the index-removal endpoint (`#781`, pending merge).               |
 
 ---
 
