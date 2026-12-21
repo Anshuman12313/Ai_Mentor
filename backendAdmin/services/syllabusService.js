@@ -187,12 +187,7 @@ export const requestSyllabus = async (
 export const persistSyllabus = async (
   courseId,
   data,
-  {
-    database = sequelize,
-    CourseModel = Course,
-    ModuleModel = Module,
-    LessonModel = Lesson,
-  } = {},
+  { database = sequelize, CourseModel = Course, ModuleModel = Module, LessonModel = Lesson } = {},
 ) =>
   database.transaction(async (transaction) => {
     const course = await CourseModel.findByPk(courseId, {
@@ -233,10 +228,7 @@ export const persistSyllabus = async (
     }
   });
 
-export const hasSyllabus = async (
-  courseId,
-  { ModuleModel = Module } = {},
-) => {
+export const hasSyllabus = async (courseId, { ModuleModel = Module } = {}) => {
   const existingModule = await ModuleModel.findOne({
     where: { courseId },
     attributes: ["id"],

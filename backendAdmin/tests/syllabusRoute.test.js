@@ -214,11 +214,14 @@ test("returns 409 when another request creates the syllabus during generation", 
       return lookupCount === 1 ? null : { id: 31 };
     },
   });
-  mock.method(globalThis, "fetch", async () =>
-    new Response(JSON.stringify(syllabus), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    }),
+  mock.method(
+    globalThis,
+    "fetch",
+    async () =>
+      new Response(JSON.stringify(syllabus), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
   );
 
   const result = await request("/api/admin/courses/12/generate-syllabus");
